@@ -1,9 +1,9 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>STS Report | Newman</title>
+  <title></title>
   <style>
     :root { --maroon:#5b1719; --maroon-dark:#421013; --gold:#f6b83f; --ink:#4d2529; --muted:#8d8582; --line:#e9e4e1; --paper:#f8f7f6; --panel:#fff; }
     * { box-sizing: border-box; }
@@ -56,17 +56,15 @@
       .nav-link { height: 46px; padding: 0 9px; font-size: 12px; }
       .sign-in { flex: 1 0 100%; margin: 0; padding: 10px; border: 0; text-align: right; font-size: 11px; }
     }
-  </style>
+  </style>  <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}">
 </head>
-<body>
-  <nav class="topbar"><div class="topbar-inner"><div class="logo"><img class="logo-mark" src="{{ url_for('static', filename='images/newman-logo.png') }}" alt="Newman logo"><div><span class="logo-name">NEWMANN</span><span class="logo-sub">4T'S TRUCKING SERVICES CORPORATION</span></div></div><a class="nav-link" href="/"><img class="nav-icon" src="{{ url_for('static', filename='images/archives.png') }}" alt="">Overview</a><a class="nav-link" href="/inventory"><img class="nav-icon" src="{{ url_for('static', filename='images/inventory.png') }}" alt="">Inventory</a><a class="nav-link" href="/storage"><img class="nav-icon" src="{{ url_for('static', filename='images/inventory.png') }}" alt="">Storage</a><a class="nav-link" href="/import">Import</a><a class="nav-link active" href="/report">Report</a><a class="nav-link" href="/delivery-report">Delivery Report</a><a class="nav-link" href="/sts">STS</a><a class="sign-in" href="{{ url_for('logout') }}">♙ &nbsp; Logout</a></div></nav>
+<body>  <nav class="topbar"><div class="topbar-inner"><div class="logo"><img class="logo-mark" src="{{ url_for('static', filename='images/newman-logo.png') }}" alt="Newman logo"><div><span class="logo-name">NEWMANN</span><span class="logo-sub">478 TRUCKING SERVICES CORPORATION</span></div></div><a class="nav-link " href="/"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Overview</a><a class="nav-link " href="/inventory"><img class="nav-icon" src="{{ url_for('static', filename='images/inventory-nav.png') }}" alt="">Inventory</a><a class="nav-link " href="/storage"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Storage</a><a class="nav-link " href="/import"><img class="nav-icon" src="{{ url_for('static', filename='images/upload.png') }}" alt="">Import</a><a class="nav-link active" href="/report"><img class="nav-icon" src="{{ url_for('static', filename='images/file-text.png') }}" alt="">Report</a><a class="nav-link " href="/delivery-report"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Delivery Report</a><a class="nav-link " href="/sts"><img class="nav-icon" src="{{ url_for('static', filename='images/inventory-nav.png') }}" alt="">STS</a><a class="sign-in" href="{{ url_for('logout') }}"><img class="logout-icon" src="{{ url_for('static', filename='images/logout-user.png') }}" alt=""> Logout</a></div></nav>
   <main>
     <div class="controls">
       <select id="truck"><option value="">Choose truck</option></select>
       <input id="driver" placeholder="Driver">
       <input id="helper" placeholder="Helper">
       <input id="destination" placeholder="Destination">
-      <input id="plate" placeholder="Truck plate #">
       <label>Date prepared <input id="prepared" type="date"></label>
       <button id="print" type="button">Print report</button>
     </div>
@@ -88,8 +86,13 @@
   <script>
     const truck = document.getElementById('truck');
     const rows = document.getElementById('rows');
-    const fields = ['driver', 'helper', 'destination', 'plate', 'prepared'];
+    const fields = ['driver', 'helper', 'destination', 'prepared'];
     const recordsByTruck = {};
+    const truckPlates = ['AVA 3992','AWA 7339','CAJ 6844','CBJ 9991','CCO 8886','NAM 4262','NCC 4423','NDH 1923','NDH 1927','NFY 5528','RLC 645','RLT 350','RLV 701','TYZ 236','UYA 212','UYA 689'];
+    function truckLabel(value) {
+      const match = String(value).match(/^Truck\s+(\d+)$/i);
+      return match ? truckPlates[Number(match[1]) - 1] || value : value;
+    }
     document.getElementById('prepared').value = new Date().toISOString().slice(0, 10);
 
     function escapeHtml(value) {
@@ -108,7 +111,7 @@
       document.getElementById('driverValue').textContent = document.getElementById('driver').value;
       document.getElementById('helperValue').textContent = document.getElementById('helper').value;
       document.getElementById('destinationValue').textContent = document.getElementById('destination').value;
-      document.getElementById('plateValue').textContent = document.getElementById('plate').value;
+      document.getElementById('plateValue').textContent = truck.value;
       const prepared = document.getElementById('prepared').value;
       document.getElementById('preparedValue').textContent = prepared
         ? new Date(`${prepared}T00:00:00`).toLocaleDateString() : '';
@@ -142,7 +145,8 @@
 
     fetch('/api/reports/trucks').then(response => response.json()).then(data => {
       data.records.forEach(record => {
-        (recordsByTruck[record.truck_number] ||= []).push(record);
+        const label = truckLabel(record.truck_number);
+        (recordsByTruck[label] ||= []).push(record);
       });
       Object.keys(recordsByTruck).forEach(number => truck.add(new Option(number, number)));
     });
@@ -153,3 +157,6 @@
   </script>
 </body>
 </html>
+
+
+

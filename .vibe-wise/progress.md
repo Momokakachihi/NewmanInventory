@@ -34,3 +34,26 @@ No learning events recorded yet.
 - The printable truck Report shows only motorcycles with an unfinished live truck scan.
 - Received/completed scans are excluded from the printable Report.
 - The Report does not include a separate status column.
+
+## Truck plate mapping
+
+- Truck 01 through Truck 16 are mapped in alphabetical order to the sixteen user-provided plate numbers.
+- New Inventory scans store the selected plate number as the truck identifier.
+- Existing `Truck 01` through `Truck 16` records are displayed using their mapped plate numbers.
+- The printable Report automatically uses the selected truck plate and no longer asks for manual plate entry.
+
+## Storage UI redesign
+
+- Storage now follows the supplied design with a selected warehouse, stock summary, searchable inventory table, model/status filters, refresh control, and pagination.
+- The redesign keeps the existing `/api/storage` endpoint and filters its returned records by the selected warehouse in the browser.
+
+## Overview navigation redesign
+
+- The new reference-style navigation was applied to Overview only as the first visual checkpoint.
+- The header, Newman logo, navigation text, spacing, icons, and active underline were enlarged while preserving all existing routes and the authenticated Logout action.
+- Other page navigation bars remain unchanged until the Overview design is approved.
+- The Overview header was then matched to the supplied PNG design with a 110px desktop header, larger branding, `478 TRUCKING SERVICES CORPORATION` subtitle, and supplied icon assets for the navigation links.
+- The header proportions were corrected to match the full Overview screenshot: compact 59px desktop header, smaller logo/icons/text, tighter navigation spacing, and a 940px content width.
+- The approved Overview navigation is now shared across Overview, Inventory, Storage, Import, Report, Delivery Report, and STS through `static/css/navigation.css`.
+- Added the supplied gold user icon for the authenticated Logout action; each page keeps its own active navigation tab.
+- Applied the Overview typography and shared header styling consistently to all application tabs, including Roboto headings/navigation and Lora body text.

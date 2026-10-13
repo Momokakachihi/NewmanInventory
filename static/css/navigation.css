@@ -1,0 +1,170 @@
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Roboto:wght@400;500;700;800&display=swap');
+
+body {
+  font-family: 'Lora', Georgia, serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+button,
+input,
+select,
+textarea,
+label,
+th,
+.eyebrow {
+  font-family: 'Roboto', Arial, sans-serif;
+}
+
+.topbar {
+  height: 59px;
+  color: #fff;
+  background: #5b1719;
+  border-bottom: 2px solid #1593d0;
+}
+
+.topbar-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  margin: auto;
+  max-width: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 20px;
+}
+
+.logo {
+  position: absolute;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 220px;
+  padding: 0;
+  border-right: 0;
+}
+
+.logo-mark {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.logo-name {
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.logo-sub {
+  display: block;
+  margin-top: -3px;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 6px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 6px;
+  padding: 0 10px;
+  color: #fff;
+  border-bottom: 3px solid transparent;
+  text-decoration: none;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  border-bottom-color: #f6b83f;
+}
+
+.nav-icon,
+.logout-icon {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+.sign-in {
+  position: absolute;
+  right: 20px;
+  margin-left: 0;
+  padding-left: 14px;
+  border: 0;
+  color: #fff;
+  text-decoration: none;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .topbar {
+    height: auto;
+    min-height: 76px;
+  }
+
+  .topbar-inner {
+    position: static;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    padding: 0 10px;
+  }
+
+  .logo {
+    position: static;
+    flex: 1 0 auto;
+    min-width: 0;
+    height: 48px;
+    padding-right: 12px;
+    border-right: 0;
+  }
+
+  .logo-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .logo-name {
+    font-size: 17px;
+  }
+
+  .logo-sub {
+    display: none;
+  }
+
+  .nav-link {
+    height: 42px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .nav-icon,
+  .logout-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .sign-in {
+    position: static;
+    flex: 1 0 100%;
+    margin: 0;
+    padding: 8px;
+    border: 0;
+    text-align: right;
+    font-size: 11px;
+  }
+}

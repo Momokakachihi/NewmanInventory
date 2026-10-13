@@ -1,30 +1,33 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inventory Overview | Newman</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
     :root { --maroon:#5b1719; --maroon-dark:#421013; --gold:#f6b83f; --ink:#4d2529; --muted:#8d8582; --line:#e9e4e1; --paper:#f8f7f6; --panel:#fff; }
     * { box-sizing:border-box; } html,body { overflow-x:hidden; }
-    body { margin:0; color:var(--ink); background:var(--paper); font:13px/1.45 Arial,sans-serif; }
-    .topbar { height:56px; color:#fff; background:var(--maroon); border-bottom:2px solid #1593d0; }
-    .topbar-inner { max-width:1100px; height:100%; margin:auto; display:flex; align-items:center; }
-    .logo { display:flex; align-items:center; gap:10px; min-width:245px; padding:0 26px 0 4px; border-right:1px solid #8a4a4b; }
-    .logo-mark { width:38px; height:38px; object-fit:contain; }
-    .logo-name { font-size:19px; font-weight:800; letter-spacing:1px; } .logo-sub { display:block; margin-top:-3px; font-size:6px; letter-spacing:.8px; }
-    .nav-link { display:flex; align-items:center; height:100%; gap:8px; padding:0 20px; color:#fff; border-bottom:3px solid transparent; text-decoration:none; font-weight:700; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:13px/1.45 'Lora', Georgia, serif; }
+    .topbar { height:59px; color:#fff; background:var(--maroon); border-bottom:2px solid #1593d0; }
+    .topbar-inner { width:100%; height:100%; margin:auto; display:flex; align-items:center; padding:0 5.7%; }
+    .logo { display:flex; align-items:center; gap:12px; min-width:220px; padding:0 25px 0 0; border-right:1px solid #8a4a4b; }
+    .logo-mark { width:42px; height:42px; object-fit:contain; }
+    .logo-name { font-family:'Roboto', Arial, sans-serif; font-size:21px; font-weight:800; letter-spacing:1px; } .logo-sub { display:block; margin-top:-3px; font-family:'Roboto', Arial, sans-serif; font-size:6px; font-weight:700; letter-spacing:.5px; }
+    .nav-link { display:flex; align-items:center; height:100%; gap:6px; padding:0 10px; color:#fff; border-bottom:3px solid transparent; text-decoration:none; font-family:'Roboto', Arial, sans-serif; font-size:13px; font-weight:700; white-space:nowrap; }
     .nav-link:hover, .nav-link.active { border-bottom-color:var(--gold); }
-    .nav-icon, .stock-icon { width:15px; height:15px; object-fit:contain; }
-    .sign-in { margin-left:auto; padding:18px 20px; border-left:1px solid #8a4a4b; border-right:1px solid #8a4a4b; color:#fff; text-decoration:none; font-weight:700; }
-    main { max-width:860px; margin:0 auto; padding:25px 18px 45px; }
+    .nav-icon, .stock-icon { width:14px; height:14px; object-fit:contain; }
+    .sign-in { margin-left:auto; padding-left:14px; color:#fff; text-decoration:none; font-family:'Roboto', Arial, sans-serif; font-size:13px; font-weight:700; white-space:nowrap; }
+    main { max-width:940px; margin:0 auto; padding:29px 18px 45px; }
     .page-heading { display:flex; justify-content:space-between; align-items:start; margin-bottom:14px; }
-    h1,h2,p { margin-top:0; } h1 { margin-bottom:3px; font-size:25px; color:var(--maroon); } h2 { margin-bottom:3px; font-size:15px; color:var(--ink); }
+    h1,h2 { margin-top:0; font-family:'Roboto', Arial, sans-serif; } p { margin-top:0; } h1 { margin-bottom:3px; font-size:25px; color:var(--maroon); } h2 { margin-bottom:3px; font-size:15px; color:var(--ink); }
     .subtle { color:var(--muted); font-size:11px; } .updated { padding-top:8px; color:var(--muted); font-size:10px; }
     .overview-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
     .panel { background:var(--panel); border:1px solid var(--line); border-radius:7px; padding:16px; }
     .panel-label { margin-bottom:9px; color:#827b79; font-size:9px; font-weight:700; text-transform:uppercase; }
-    .warehouse-select { width:100%; padding:10px; color:var(--maroon); border:1px solid var(--line); border-radius:4px; background:#fff; font:700 13px Arial,sans-serif; }
+    .warehouse-select { width:100%; padding:10px; color:var(--maroon); border:1px solid var(--line); border-radius:4px; background:#fff; font:700 13px 'Roboto',Arial,sans-serif; }
     .warehouse-note { margin:10px 0 0; color:#99918e; font-size:10px; }
     .stock-card { color:#fff; background:var(--maroon); border-color:var(--maroon); }
     .stock-card .panel-label, .stock-card .subtle { color:#e6c9c7; } .stock-number { color:var(--gold); font-size:42px; line-height:1; }
@@ -38,18 +41,17 @@
     .chart-note { float:right; color:#8d8582; font-size:9px; } .chart-note strong { color:var(--maroon); }
     .footer-note { display:flex; justify-content:space-between; margin-top:15px; color:#9a9290; font-size:9px; }
     .empty-chart { align-self:center; width:100%; color:var(--muted); text-align:center; font-size:11px; }
-    @media (max-width:700px) { .topbar { height:auto; min-height:56px; } .topbar-inner { flex-wrap:wrap; padding:0 10px; } .logo { flex:1 0 auto; min-width:0; padding-right:12px; border-right:0; } .logo-name { font-size:15px; } .logo-sub { display:none; } .nav-link { height:46px; padding:0 9px; font-size:12px; } .sign-in { flex:1 0 100%; margin:0; padding:10px; border:0; text-align:right; font-size:11px; } .overview-grid { display:block; } .panel { margin-bottom:14px; } .page-heading { display:block; } .updated { padding-top:0; } .chart { gap:3px; height:190px; } .bar-label { font-size:7px; } }
-  </style>
+    @media (max-width:700px) { .topbar { height:auto; min-height:76px; } .topbar-inner { flex-wrap:wrap; padding:0 10px; } .logo { flex:1 0 auto; min-width:0; height:48px; padding-right:12px; border-right:0; } .logo-mark { width:34px; height:34px; } .logo-name { font-size:17px; } .logo-sub { display:none; } .nav-link { height:42px; padding:0 8px; font-size:12px; } .nav-icon { width:15px; height:15px; } .sign-in { flex:1 0 100%; margin:0; padding:8px; border:0; text-align:right; font-size:11px; } .overview-grid { display:block; } .panel { margin-bottom:14px; } .page-heading { display:block; } .updated { padding-top:0; } .chart { gap:3px; height:190px; } .bar-label { font-size:7px; } }
+  </style>  <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}">
 </head>
-<body>
-  <nav class="topbar"><div class="topbar-inner"><div class="logo"><img class="logo-mark" src="{{ url_for('static', filename='images/newman-logo.png') }}" alt="Newman logo"><div><span class="logo-name">NEWMANN</span><span class="logo-sub">4T'S TRUCKING SERVICES CORPORATION</span></div></div><a class="nav-link active" href="/"><img class="nav-icon" src="{{ url_for('static', filename='images/archives.png') }}" alt="">Overview</a><a class="nav-link" href="/inventory"><img class="nav-icon" src="{{ url_for('static', filename='images/inventory.png') }}" alt="">Inventory</a><a class="nav-link" href="/storage"><img class="nav-icon" src="{{ url_for('static', filename='images/inventory.png') }}" alt="">Storage</a><a class="nav-link" href="/import">Import</a><a class="nav-link" href="/report">Report</a><a class="nav-link" href="/delivery-report">Delivery Report</a><a class="nav-link" href="/sts">STS</a><a class="sign-in" href="{{ url_for('logout') }}">♙ &nbsp; Logout</a></div></nav>
+<body>  <nav class="topbar"><div class="topbar-inner"><div class="logo"><img class="logo-mark" src="{{ url_for('static', filename='images/newman-logo.png') }}" alt="Newman logo"><div><span class="logo-name">NEWMANN</span><span class="logo-sub">478 TRUCKING SERVICES CORPORATION</span></div></div><a class="nav-link active" href="/"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Overview</a><a class="nav-link " href="/inventory"><img class="nav-icon" src="{{ url_for('static', filename='images/inventory-nav.png') }}" alt="">Inventory</a><a class="nav-link " href="/storage"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Storage</a><a class="nav-link " href="/import"><img class="nav-icon" src="{{ url_for('static', filename='images/upload.png') }}" alt="">Import</a><a class="nav-link " href="/report"><img class="nav-icon" src="{{ url_for('static', filename='images/file-text.png') }}" alt="">Report</a><a class="nav-link " href="/delivery-report"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Delivery Report</a><a class="nav-link " href="/sts"><img class="nav-icon" src="{{ url_for('static', filename='images/inventory-nav.png') }}" alt="">STS</a><a class="sign-in" href="{{ url_for('logout') }}"><img class="logout-icon" src="{{ url_for('static', filename='images/logout-user.png') }}" alt=""> Logout</a></div></nav>
   <main>
-    <div class="page-heading"><div><div class="subtle">Motorcycle inventory overview</div><h1>Inventory overview</h1><p class="subtle">Warehouse stock and monthly motorcycle departures at a glance.</p></div><div class="updated">● &nbsp;Updated today, <span id="updatedTime"></span></div></div>
+    <div class="page-heading"><div><div class="subtle">Motorcycle inventory overview</div><h1>Inventory overview</h1><p class="subtle">Warehouse stock and monthly motorcycle departures at a glance.</p></div><div class="updated">â— &nbsp;Updated today, <span id="updatedTime"></span></div></div>
     <section class="overview-grid">
-      <article class="panel"><div class="panel-label">Selected warehouse</div><select id="warehouse" class="warehouse-select"><option value="NMT1">NMT1 Warehouse</option><option value="NMT2">NMT2 Warehouse</option><option value="NMT3">NMT3 Warehouse</option><option value="ALL">All warehouses</option></select><p class="warehouse-note" id="warehouseNote">NMT1 &nbsp;·&nbsp; Select a warehouse to view its inventory</p></article>
+      <article class="panel"><div class="panel-label">Selected warehouse</div><select id="warehouse" class="warehouse-select"><option value="NMT1">NMT1 Warehouse</option><option value="NMT2">NMT2 Warehouse</option><option value="NMT3">NMT3 Warehouse</option><option value="ALL">All warehouses</option></select><p class="warehouse-note" id="warehouseNote">NMT1 &nbsp;Â·&nbsp; Select a warehouse to view its inventory</p></article>
       <article class="panel stock-card"><div class="panel-label">Motorcycles in stock <img class="stock-icon" style="float:right" src="{{ url_for('static', filename='images/inventory.png') }}" alt=""></div><div class="stock-line"><span class="stock-number" id="stockNumber">0</span><span class="stock-unit">motorcycles</span></div><div class="subtle">Current inventory at selected warehouse</div></article>
     </section>
-    <section class="panel chart-panel"><div class="chart-heading"><div><div class="panel-label">Motorcycle departures</div><h2>Central Warehouse · January–December 2025</h2></div><div class="departed-total"><span id="departedTotal">0</span><span>Full year · 2025</span></div></div><div id="chart" class="chart"><div class="empty-chart">Loading departures...</div></div><div><span class="chart-legend"><i class="legend-dot"></i> Departed motorcycles</span><span class="chart-note">Highest volume: <strong id="highestMonth">—</strong></span></div></section>
+    <section class="panel chart-panel"><div class="chart-heading"><div><div class="panel-label">Motorcycle departures</div><h2>Central Warehouse Â· Januaryâ€“December 2025</h2></div><div class="departed-total"><span id="departedTotal">0</span><span>Full year Â· 2025</span></div></div><div id="chart" class="chart"><div class="empty-chart">Loading departures...</div></div><div><span class="chart-legend"><i class="legend-dot"></i> Departed motorcycles</span><span class="chart-note">Highest volume: <strong id="highestMonth">â€”</strong></span></div></section>
     <div class="footer-note"><span>Stock reflects the selected warehouse. Departures include completed dispatches only.</span><span>MOTO / Inventory</span></div>
   </main>
   <script>
@@ -59,13 +61,16 @@
     $('warehouse').onchange = refresh;
     async function refresh() {
       const warehouse = $('warehouse').value; const response = await fetch(`/api/stats?warehouse=${warehouse}`); const data = await response.json();
-      $('stockNumber').textContent = data.in_warehouse; $('warehouseNote').innerHTML = `${warehouse === 'ALL' ? 'ALL' : warehouse} &nbsp;·&nbsp; Select a warehouse to view its inventory`;
+      $('stockNumber').textContent = data.in_warehouse; $('warehouseNote').innerHTML = `${warehouse === 'ALL' ? 'ALL' : warehouse} &nbsp;Â·&nbsp; Select a warehouse to view its inventory`;
       const values = months.map((_, index) => (data.departures.find(item => item.month === index + 1) || {}).quantity || 0);
       const total = values.reduce((sum, value) => sum + value, 0); const max = Math.max(...values, 1); $('departedTotal').textContent = total;
-      const highest = values.indexOf(Math.max(...values)); $('highestMonth').textContent = total ? `${months[highest]} · ${values[highest]} motorcycles` : '—';
+      const highest = values.indexOf(Math.max(...values)); $('highestMonth').textContent = total ? `${months[highest]} Â· ${values[highest]} motorcycles` : 'â€”';
       $('chart').innerHTML = values.map((value, index) => `<div class="bar-item"><span class="bar-value">${value || ''}</span><div class="bar" style="height:${Math.max(value / max * 78, value ? 3 : 0)}%"></div><span class="bar-label">${months[index]}</span></div>`).join('');
     }
     refresh();
   </script>
 </body>
 </html>
+
+
+
