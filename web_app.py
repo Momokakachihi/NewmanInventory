@@ -1,5 +1,6 @@
 import json
 import os
+import sqlite3
 import tempfile
 from datetime import datetime
 from pathlib import Path
@@ -99,7 +100,7 @@ def read_inventory_sheet(path, sheet_name):
     return dataframe.dropna(how="all"), best_row + 1
 
 
-def import_workbook(connection, path, sheet_name):
+def import_workbook(connection, path, sheet_name, allow_empty=False):
     dataframe, header_row = read_inventory_sheet(path, sheet_name)
     imported = 0
     updated = 0
@@ -206,7 +207,7 @@ def import_workbook(connection, path, sheet_name):
             connection.execute("DELETE FROM no_file_motorcycles WHERE id = ?", (no_file_id,))
 
     connection.commit()
-    if imported == 0 and updated == 0:
+    if imported == 0 and updated == 0 and not allow_empty:
         raise ValueError(
             "The worksheet was read, but no rows contained an Engine Number, "
             "Frame Number, or DR Number. Choose the detailed motorcycle worksheet."
@@ -303,13 +304,13 @@ def truck_reports():
                dispatched.movement_date
         FROM inventory_scans
         JOIN motorcycles ON motorcycles.id = inventory_scans.motorcycle_id
-        LEFT JOIN (
+        JOIN (
             SELECT motorcycle_id, MAX(movement_date) AS movement_date
             FROM movements
             WHERE movement_type = 'DISPATCHED'
             GROUP BY motorcycle_id
         ) AS dispatched ON dispatched.motorcycle_id = motorcycles.id
-        WHERE inventory_scans.completed_at IS NULL
+        WHERE motorcycles.status = 'DISPATCHED'
         ORDER BY inventory_scans.truck_number, inventory_scans.scanned_at
         """
     ).fetchall()
@@ -444,17 +445,41 @@ def import_uploaded_sheet():
         return jsonify(error="Upload session expired. Please choose the file again."), 400
     try:
         connection = get_connection()
-        result = import_workbook(connection, path, sheet)
+        if sheet:
+            result = import_workbook(connection, path, sheet)
+        else:
+            engine = "pyxlsb" if path.suffix.lower() == ".xlsb" else "openpyxl"
+            sheet_names = pd.ExcelFile(path, engine=engine).sheet_names
+            result = {"imported": 0, "updated": 0, "rows": 0, "sheets": 0}
+            for sheet_name in sheet_names:
+                sheet_result = import_workbook(
+                    connection, path, sheet_name, allow_empty=True
+                )
+                result["imported"] += sheet_result["imported"]
+                result["updated"] += sheet_result["updated"]
+                result["rows"] += sheet_result["rows"]
+                result["sheets"] += 1
+            if result["imported"] == 0 and result["updated"] == 0:
+                raise ValueError(
+                    "The workbook was read, but no worksheet contained an Engine Number, "
+                    "Frame Number, or DR Number."
+                )
         connection.close()
         path.unlink(missing_ok=True)
         return jsonify(result=result)
     except Exception as error:
+        if "connection" in locals():
+            connection.close()
+        path.unlink(missing_ok=True)
         return jsonify(error=f"Import failed: {error}"), 400
 
 
 @app.get("/api/stats")
 def stats():
     warehouse = request.args.get("warehouse", "ALL").strip().upper()
+    year = request.args.get("year", str(datetime.now().year)).strip()
+    if not year.isdigit() or len(year) != 4:
+        return jsonify(error="Year must be a four-digit number."), 400
     connection = get_connection()
     location_filter = "" if warehouse == "ALL" else "AND UPPER({}) LIKE ?"
     location_param = () if warehouse == "ALL" else (f"{warehouse}%",)
@@ -467,11 +492,13 @@ def stats():
         SELECT CAST(strftime('%m', movement_date) AS INTEGER) AS month,
                COUNT(*) AS quantity
         FROM movements
-        WHERE movement_type = 'DISPATCHED' {location_filter.format('to_location')}
+        WHERE movement_type = 'LOADED'
+          AND strftime('%Y', movement_date) = ?
+          {location_filter.format('from_location')}
         GROUP BY month
         ORDER BY month
         """,
-        location_param,
+        (year, *location_param),
     ).fetchall()
     result = {
         "total": connection.execute("SELECT COUNT(*) FROM motorcycles").fetchone()[0],
@@ -480,6 +507,7 @@ def stats():
             "SELECT COUNT(*) FROM motorcycles WHERE status = 'DISPATCHED'"
         ).fetchone()[0],
         "warehouse": warehouse,
+        "year": int(year),
         "departures": [
             {"month": month, "quantity": quantity}
             for month, quantity in departure_rows
@@ -493,6 +521,30 @@ def stats():
 def scan():
     value = request.form.get("value", "")
     connection = get_connection()
+    connection.execute("BEGIN IMMEDIATE")
+    active_scan = connection.execute(
+        """
+        SELECT inventory_scans.truck_number
+        FROM inventory_scans
+        JOIN motorcycles ON motorcycles.id = inventory_scans.motorcycle_id
+        WHERE inventory_scans.completed_at IS NULL
+          AND (
+              UPPER(motorcycles.vin) = UPPER(?)
+              OR UPPER(COALESCE(motorcycles.engine_number, '')) = UPPER(?)
+              OR UPPER(COALESCE(motorcycles.frame_number, '')) = UPPER(?)
+          )
+        ORDER BY inventory_scans.id DESC
+        LIMIT 1
+        """,
+        (value, value, value),
+    ).fetchone()
+    if active_scan:
+        connection.rollback()
+        connection.close()
+        return jsonify(
+            error=f"This motorcycle is already on truck {active_scan[0]}."
+        ), 409
+
     motorcycle = find_by_scan(connection, value)
     if motorcycle is None:
         connection.close()
@@ -549,6 +601,46 @@ def inventory_scans():
     )
 
 
+@app.get("/api/inventory-scans/dispatched")
+def dispatched_inventory_scans():
+    connection = get_connection()
+    rows = connection.execute(
+        """
+        SELECT inventory_scans.id, motorcycles.vin, motorcycles.group_model,
+               inventory_scans.truck_number, inventory_scans.scanned_at,
+               dispatch.movement_date, dispatch.to_location
+        FROM inventory_scans
+        JOIN motorcycles ON motorcycles.id = inventory_scans.motorcycle_id
+        JOIN (
+            SELECT motorcycle_id, MAX(id) AS movement_id
+            FROM movements
+            WHERE movement_type = 'DISPATCHED'
+            GROUP BY motorcycle_id
+        ) AS latest ON latest.motorcycle_id = motorcycles.id
+        JOIN movements AS dispatch ON dispatch.id = latest.movement_id
+        WHERE inventory_scans.completed_at IS NOT NULL
+          AND motorcycles.status = 'DISPATCHED'
+        ORDER BY dispatch.movement_date DESC, inventory_scans.truck_number, inventory_scans.id
+        """
+    ).fetchall()
+    connection.close()
+    return jsonify(
+        scans=[
+            {
+                "id": row[0],
+                "identifier": row[1],
+                "model": row[2],
+                "truck_number": row[3],
+                "scanned_at": row[4],
+                "dispatched_at": row[5],
+                "location": row[6],
+                "status": "DISPATCHED",
+            }
+            for row in rows
+        ]
+    )
+
+
 @app.post("/api/inventory-scan")
 def inventory_scan():
     value = request.form.get("value", "").strip()
@@ -562,38 +654,46 @@ def inventory_scan():
         connection.close()
         return jsonify(error="Motorcycle was not found."), 404
 
-    active_load = connection.execute(
+    dispatched = connection.execute(
         """
-        SELECT truck_number FROM inventory_scans
-        WHERE motorcycle_id = ? AND completed_at IS NULL
-        ORDER BY id DESC
-        LIMIT 1
+        SELECT 1
+        FROM motorcycles
+        WHERE id = ? AND status = 'DISPATCHED'
         """,
         (motorcycle[0],),
     ).fetchone()
-    if active_load:
+    if dispatched:
+        connection.rollback()
         connection.close()
-        if active_load[0] == truck_number:
-            return jsonify(error=f"This motorcycle is already loaded on {truck_number}."), 409
         return jsonify(
-            error=(
-                f"This motorcycle is already loaded on {active_load[0]}. "
-                "It must be received or dispatched before loading it onto another truck."
-            )
+            error="This motorcycle has already been dispatched and cannot be loaded again."
         ), 409
 
     now = datetime.now().isoformat(timespec="seconds")
+    try:
+        connection.execute(
+            """
+            INSERT INTO inventory_scans
+                (motorcycle_id, scan_mode, truck_number, scanned_at)
+            VALUES (?, ?, ?, ?)
+            """,
+            (motorcycle[0], "bulk", truck_number, now),
+        )
+    except sqlite3.IntegrityError:
+        connection.rollback()
+        connection.close()
+        return jsonify(error=f"This motorcycle is already on truck {truck_number}."), 409
     connection.execute(
-        """
-        INSERT INTO inventory_scans
-            (motorcycle_id, scan_mode, truck_number, scanned_at)
-        VALUES (?, ?, ?, ?)
-        """,
-        (motorcycle[0], "bulk", truck_number, now),
+        "UPDATE motorcycles SET status = 'ON_TRUCK' WHERE id = ?",
+        (motorcycle[0],),
     )
     connection.execute(
-        "UPDATE motorcycles SET status = 'DISPATCHED' WHERE id = ?",
-        (motorcycle[0],),
+        """
+        INSERT INTO movements
+            (motorcycle_id, movement_type, from_location, to_location, movement_date)
+        VALUES (?, 'LOADED', ?, ?, ?)
+        """,
+        (motorcycle[0], motorcycle[6], truck_number, now),
     )
     connection.commit()
     connection.close()
@@ -632,6 +732,19 @@ def unload():
             no_file=True,
         )
 
+    if motorcycle[5] == "DISPATCHED":
+        connection.execute(
+            """
+            DELETE FROM movements
+            WHERE motorcycle_id = ? AND movement_type = 'DISPATCHED'
+            """,
+            (motorcycle[0],),
+        )
+
+    connection.execute(
+        "DELETE FROM inventory_scans WHERE motorcycle_id = ?",
+        (motorcycle[0],),
+    )
     connection.execute(
         """
         UPDATE motorcycles
@@ -647,13 +760,6 @@ def unload():
         VALUES (?, 'RECEIVED', ?, ?, ?)
         """,
         (motorcycle[0], motorcycle[6], destination, now),
-    )
-    connection.execute(
-        """
-        UPDATE inventory_scans SET completed_at = ?
-        WHERE motorcycle_id = ? AND completed_at IS NULL
-        """,
-        (now, motorcycle[0]),
     )
     connection.commit()
     connection.close()
@@ -733,6 +839,56 @@ def inventory_scan_movement(scan_id):
     connection.commit()
     connection.close()
     return jsonify(status=new_status, location=destination)
+
+
+@app.post("/api/inventory-scans/dispatch-truck")
+def dispatch_truck():
+    truck_number = request.form.get("truck_number", "").strip()
+    if not truck_number:
+        return jsonify(error="Choose a truck to dispatch."), 400
+
+    connection = get_connection()
+    rows = connection.execute(
+        """
+        SELECT inventory_scans.id, inventory_scans.motorcycle_id, motorcycles.location
+        FROM inventory_scans
+        JOIN motorcycles ON motorcycles.id = inventory_scans.motorcycle_id
+        WHERE inventory_scans.truck_number = ?
+          AND inventory_scans.completed_at IS NULL
+        ORDER BY inventory_scans.id
+        """,
+        (truck_number,),
+    ).fetchall()
+    if not rows:
+        connection.close()
+        return jsonify(error="This truck has no motorcycles waiting for dispatch."), 404
+
+    now = datetime.now().isoformat(timespec="seconds")
+    for scan_id, motorcycle_id, current_location in rows:
+        connection.execute(
+            """
+            UPDATE motorcycles
+            SET status = 'DISPATCHED'
+            WHERE id = ?
+            """,
+            (motorcycle_id,),
+        )
+        connection.execute(
+            """
+            INSERT INTO movements
+                (motorcycle_id, movement_type, from_location, to_location, movement_date)
+            VALUES (?, 'DISPATCHED', ?, NULL, ?)
+            """,
+            (motorcycle_id, current_location, now),
+        )
+        connection.execute(
+            "UPDATE inventory_scans SET completed_at = ? WHERE id = ?",
+            (now, scan_id),
+        )
+
+    connection.commit()
+    connection.close()
+    return jsonify(message=f"Dispatched {len(rows)} motorcycle(s) from {truck_number}.")
 
 
 @app.post("/api/move")

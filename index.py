@@ -84,6 +84,13 @@ def setup_database(connection):
 			notes TEXT
 		);
 	""")
+	connection.execute(
+		"""
+		CREATE UNIQUE INDEX IF NOT EXISTS idx_active_inventory_scan
+		ON inventory_scans (motorcycle_id)
+		WHERE completed_at IS NULL
+		"""
+	)
 	for column in IMPORT_COLUMNS:
 		try:
 			connection.execute(f"ALTER TABLE motorcycles ADD COLUMN {column} TEXT")

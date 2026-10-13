@@ -1,17 +1,80 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Import | Newman</title>
-<style>
-*{box-sizing:border-box}html,body{overflow-x:hidden}body{margin:0;color:#4d2529;background:#f8f7f6;font:13px/1.45 Arial,sans-serif}.topbar{height:56px;color:#fff;background:#5b1719;border-bottom:2px solid #1593d0}.topbar-inner{max-width:1100px;height:100%;margin:auto;display:flex;align-items:center}.logo{display:flex;align-items:center;gap:10px;min-width:245px;padding:0 26px 0 4px;border-right:1px solid #8a4a4b}.logo-mark{width:38px;height:38px;object-fit:contain}.logo-name{font-size:19px;font-weight:800;letter-spacing:1px}.logo-sub{display:block;margin-top:-3px;font-size:6px;letter-spacing:.8px}.nav-link{display:flex;align-items:center;height:100%;gap:8px;padding:0 20px;color:#fff;border-bottom:3px solid transparent;text-decoration:none;font-weight:700}.nav-link:hover,.nav-link.active{border-bottom-color:#f6b83f}.nav-icon{width:15px;height:15px;object-fit:contain}.sign-in{margin-left:auto;padding:18px 20px;border-left:1px solid #8a4a4b;border-right:1px solid #8a4a4b;color:#fff;text-decoration:none;font-weight:700}main{max-width:760px;margin:36px auto;padding:24px;background:#fff;border:1px solid #e9e4e1;border-radius:7px}input,select,button{padding:11px;margin:6px 0;font:inherit}button{color:#fff;background:#5b1719;border:0;border-radius:4px}#result{margin-top:16px}.error{color:#ae321f}.ok{color:#25705c}@media(max-width:700px){.topbar{height:auto;min-height:56px}.topbar-inner{flex-wrap:wrap;padding:0 10px}.logo{flex:1 0 auto;min-width:0;padding-right:12px;border-right:0}.logo-name{font-size:15px}.logo-sub{display:none}.nav-link{height:46px;padding:0 9px;font-size:12px}.sign-in{flex:1 0 100%;margin:0;padding:10px;border:0;text-align:right;font-size:11px}}
-</style>  <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}"></head>
-<body>  <nav class="topbar"><div class="topbar-inner"><div class="logo"><img class="logo-mark" src="{{ url_for('static', filename='images/newman-logo.png') }}" alt="Newman logo"><div><span class="logo-name">NEWMANN</span><span class="logo-sub">478 TRUCKING SERVICES CORPORATION</span></div></div><a class="nav-link " href="/"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Overview</a><a class="nav-link " href="/inventory"><img class="nav-icon" src="{{ url_for('static', filename='images/inventory-nav.png') }}" alt="">Inventory</a><a class="nav-link " href="/storage"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Storage</a><a class="nav-link active" href="/import"><img class="nav-icon" src="{{ url_for('static', filename='images/upload.png') }}" alt="">Import</a><a class="nav-link " href="/report"><img class="nav-icon" src="{{ url_for('static', filename='images/file-text.png') }}" alt="">Report</a><a class="nav-link " href="/delivery-report"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Delivery Report</a><a class="nav-link " href="/sts"><img class="nav-icon" src="{{ url_for('static', filename='images/inventory-nav.png') }}" alt="">STS</a><a class="sign-in" href="{{ url_for('logout') }}"><img class="logout-icon" src="{{ url_for('static', filename='images/logout-user.png') }}" alt=""> Logout</a></div></nav>
-<main><h1>Import inventory workbook</h1><p>Upload the master .xlsx or .xlsb file. Matching No File scans will be reconciled automatically.</p><input id="file" type="file" accept=".xlsx,.xlsb"><div><select id="sheet" hidden></select><button id="import" hidden>Import rows</button></div><div id="result">No workbook selected.</div></main>
-<script>
-const $=id=>document.getElementById(id), result=$('result');
-async function send(url,options){const response=await fetch(url,options);const data=await response.json();if(!response.ok)throw Error(data.error||'Request failed');return data;}
-$('file').onchange=async()=>{const file=$('file').files[0];if(!file)return;const form=new FormData();form.append('file',file);result.textContent='Reading workbook...';try{const data=await send('/api/upload',{method:'POST',body:form});$('sheet').innerHTML=data.sheets.map(sheet=>`<option>${sheet}</option>`).join('');$('sheet').hidden=false;$('import').hidden=false;$('import').dataset.token=data.token;result.textContent=`${data.filename} is ready.`;result.className='ok';}catch(error){result.textContent=error.message;result.className='error';}};
-$('import').onclick=async()=>{const form=new FormData();form.append('token',$('import').dataset.token);form.append('sheet',$('sheet').value);try{const data=await send('/api/import',{method:'POST',body:form});result.textContent=`Imported ${data.result.imported} new rows and updated ${data.result.updated} rows.`;result.className='ok';}catch(error){result.textContent=error.message;result.className='error';}};
-</script></body></html>
-
-
-
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Import | Newman</title>
+  <style>
+    :root { --maroon:#5b1719; --gold:#f6b83f; --ink:#4d2529; --muted:#8d8582; --line:#e9e4e1; --paper:#f8f7f6; }
+    * { box-sizing:border-box; } html,body { overflow-x:hidden; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:13px/1.45 'Lora',Georgia,serif; }
+    main { width:calc(100% - 140px); max-width:1172px; margin:0 auto; padding:27px 0 46px; }
+    h1,h2,h3,button,input,select,label { font-family:'Roboto',Arial,sans-serif; }
+    h1 { margin:0 0 5px; color:var(--maroon); font-size:30px; line-height:1.15; }
+    h2 { margin:0 0 3px; color:var(--maroon); font-size:20px; }
+    p { margin:0; color:var(--muted); }
+    .page-heading { display:flex; justify-content:space-between; align-items:start; margin-bottom:20px; }
+    .updated { margin-top:20px; color:var(--muted); font-size:12px; }
+    .updated::before { content:''; display:inline-block; width:5px; height:5px; margin:0 7px 2px 0; border-radius:50%; background:var(--maroon); }
+    .panel { margin-bottom:20px; padding:22px; background:#fff; border:1px solid var(--line); border-radius:8px; }
+    .panel-intro { margin-bottom:18px; }
+    .panel-intro h2 { margin-bottom:4px; }
+    .drop-zone { min-height:261px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:2px dashed #f0dfe0; border-radius:5px; background:#fdfcfc; text-align:center; cursor:pointer; }
+    .file-icon { width:52px; height:52px; margin-bottom:13px; border-radius:9px; object-fit:contain; }
+    .drop-zone strong { color:var(--ink); font:700 18px 'Roboto',Arial,sans-serif; }
+    .drop-zone span { margin-top:4px; color:var(--muted); font-size:12px; }
+    .drop-zone .choose-button { display:inline-flex; align-items:center; justify-content:center; width:158px; height:42px; margin-top:13px; padding:0 12px; border:0; border-radius:5px; color:#fff; background:var(--maroon); cursor:pointer; font:700 13px 'Roboto',Arial,sans-serif; }
+    .drop-zone .choose-button img { width:15px; height:15px; margin:0 8px 0 0; object-fit:contain; }
+    .accepted { margin-top:11px; font-size:11px; }
+    .helper { margin-top:17px; }
+    .helper strong { display:block; margin-bottom:3px; color:var(--ink); font:700 12px 'Roboto',Arial,sans-serif; }
+    .latest { padding-bottom:17px; }
+    .latest-header { display:flex; justify-content:space-between; align-items:start; margin-bottom:16px; }
+    .completed { padding:4px 9px; border-radius:4px; color:#56725e; background:#eef6ee; font:700 10px 'Roboto',Arial,sans-serif; }
+    .latest-row { display:flex; align-items:center; justify-content:space-between; padding-bottom:16px; border-bottom:1px solid var(--line); }
+    .latest-file { display:flex; align-items:center; gap:14px; }
+    .latest-file img { width:42px; height:42px; padding:11px; border-radius:5px; background:#f8eef0; object-fit:contain; }
+    .latest-file strong { display:block; color:var(--maroon); font:700 14px 'Roboto',Arial,sans-serif; }
+    .latest-file span { color:var(--muted); font-size:11px; }
+    .latest-stats { text-align:right; }
+    .latest-stats strong { display:block; color:var(--maroon); font:700 17px 'Roboto',Arial,sans-serif; }
+    .latest-stats span { color:var(--muted); font-size:11px; }
+    .ready { margin-top:13px; color:var(--muted); font-size:11px; }
+    .ready::before { content:'✓'; display:inline-flex; width:14px; height:14px; align-items:center; justify-content:center; margin-right:8px; border:1px solid #71917a; border-radius:50%; color:#52785d; font:700 10px Arial,sans-serif; }
+    .no-file-table { width:100%; margin-top:15px; border-collapse:collapse; font-size:12px; }
+    .no-file-table th,.no-file-table td { padding:10px 8px; border-bottom:1px solid var(--line); text-align:left; }
+    .no-file-table th { color:var(--muted); font:700 10px 'Roboto',Arial,sans-serif; text-transform:uppercase; }
+    .no-file-empty { padding:15px 0; color:var(--muted); }
+    #file { display:none; } #result { margin-top:12px; font-size:12px; } .error { color:#ae321f; } .ok { color:#25705c; }
+    @media (max-width:700px) { main { width:auto; padding:24px 14px 48px; } .page-heading { display:block; } .updated { margin-top:12px; } .panel { padding:16px; } .latest-row { display:block; } .latest-stats { margin-top:14px; text-align:left; } }
+  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}">
+</head>
+<body>
+  <nav class="topbar"><div class="topbar-inner"><div class="logo"><img class="logo-mark" src="{{ url_for('static', filename='images/newman-logo.png') }}" alt="Newman logo"><div><span class="logo-name">NEWMANN</span><span class="logo-sub">478 TRUCKING SERVICES CORPORATION</span></div></div><a class="nav-link " href="/"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Overview</a><a class="nav-link " href="/inventory"><img class="nav-icon" src="{{ url_for('static', filename='images/inventory-nav.png') }}" alt="">Inventory</a><a class="nav-link " href="/storage"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Storage</a><a class="nav-link active" href="/import"><img class="nav-icon" src="{{ url_for('static', filename='images/upload.png') }}" alt="">Import</a><a class="nav-link " href="/report"><img class="nav-icon" src="{{ url_for('static', filename='images/file-text.png') }}" alt="">Report</a><a class="nav-link " href="/delivery-report"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Delivery Report</a><a class="nav-link " href="/sts"><img class="nav-icon" src="{{ url_for('static', filename='images/inventory-nav.png') }}" alt="">STS</a><a class="sign-in" href="{{ url_for('logout') }}"><img class="logout-icon" src="{{ url_for('static', filename='images/logout-user.png') }}" alt=""> Logout</a></div></nav>
+  <main>
+    <div class="page-heading"><div><h1>Import inventory workbook</h1><p>Upload an Excel workbook to bring your delivery records into one place.</p></div><div class="updated">Updated today, <span id="updatedTime">09:41</span></div></div>
+    <section class="panel">
+      <div class="panel-intro"><h2>Upload Excel file</h2><p>Import motorcycle and delivery report data from your workbook.</p></div>
+      <label class="drop-zone" for="file"><img class="file-icon" src="{{ url_for('static', filename='images/upload-symbol.png') }}" alt=""><strong>Drag and drop your workbook here</strong><span>or browse your computer to choose an Excel file</span><span class="choose-button"><img src="{{ url_for('static', filename='images/upload-gold.png') }}" alt="">Choose Excel file</span><span class="accepted">Accepted formats: .xlsx, .xlsb file</span></label>
+      <input id="file" type="file" accept=".xlsx,.xlsb">
+      <div class="helper"><strong>Use an Excel workbook</strong><p>Upload the master .xlsx or .xlsb file. Matching No File scans will be reconciled automatically.</p></div>
+      <div><select id="sheet" hidden></select><button id="import" hidden>Import rows</button></div><div id="result">No workbook selected.</div>
+    </section>
+    <section class="panel latest"><div class="latest-header"><div><h2>Latest workbook</h2><p>The most recent import is available in Delivery Report.</p></div><span class="completed">Completed</span></div><div class="latest-row"><div class="latest-file"><img src="{{ url_for('static', filename='images/file-icon.png') }}" alt=""><div><strong id="latestFilename">No workbook imported yet</strong><span id="latestMeta">Choose an Excel workbook above to begin.</span></div></div><div class="latest-stats"><strong id="latestCount">Waiting for import</strong><span id="latestStatus">No records imported</span></div></div><div class="ready">Delivery records are ready to review. New uploads will be checked for duplicate data.</div></section>
+    <section class="panel"><div class="panel-intro"><h2>No File records</h2><p>Motorcycles unloaded without a matching frame or engine number in the database.</p></div><div id="noFileContent" class="no-file-empty">Loading No File records...</div></section>
+  </main>
+  <script>
+    const $=id=>document.getElementById(id), result=$('result'), drop=document.querySelector('.drop-zone');
+    async function send(url,options){const response=await fetch(url,options);const data=await response.json();if(!response.ok)throw Error(data.error||'Request failed');return data;}
+    function updateLatest(filename, count, updated) { $('latestFilename').textContent=filename; $('latestMeta').textContent=`Imported today, ${updated} - ready for review`; $('latestCount').textContent=`${count} records imported`; $('latestStatus').textContent='Valid rows - no errors'; }
+    function escapeHtml(value){return String(value||'-').replace(/[&<>"']/g,character=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));}
+    async function refreshNoFile(){const data=await send('/api/no-file');$('noFileContent').innerHTML=data.records.length?`<div style="overflow-x:auto"><table class="no-file-table"><thead><tr><th>Frame number</th><th>Engine number</th><th>Truck</th><th>Destination</th><th>Scanned</th></tr></thead><tbody>${data.records.map(row=>`<tr><td>${escapeHtml(row.frame)}</td><td>${escapeHtml(row.engine)}</td><td>${escapeHtml(row.truck_number)}</td><td>${escapeHtml(row.destination)}</td><td>${escapeHtml(row.scanned_at)}</td></tr>`).join('')}</tbody></table></div>`:'No No File records. Unmatched unloads will appear here.';}
+    async function chooseFile(file){if(!file)return;const form=new FormData();form.append('file',file);result.textContent='Reading and importing workbook...';try{const data=await send('/api/upload',{method:'POST',body:form});const imported=await send('/api/import',{method:'POST',body:new URLSearchParams({token:data.token})});const now=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit'}).format(new Date());updateLatest(data.filename,imported.result.imported,now);result.textContent=`Imported ${imported.result.imported} new rows and updated ${imported.result.updated} rows from ${imported.result.sheets || data.sheets.length} worksheets.`;result.className='ok';refreshNoFile();}catch(error){result.textContent=error.message;result.className='error';}}
+    $('file').onchange=()=>chooseFile($('file').files[0]);
+    ['dragenter','dragover'].forEach(event=>drop.addEventListener(event,e=>{e.preventDefault();drop.style.background='#fff8f8';})); ['dragleave','drop'].forEach(event=>drop.addEventListener(event,e=>{e.preventDefault();drop.style.background='';})); drop.addEventListener('drop',e=>chooseFile(e.dataTransfer.files[0]));
+    $('import').onclick=()=>{};
+    refreshNoFile();
+  </script>
+</body>
+</html>

@@ -57,3 +57,19 @@ No learning events recorded yet.
 - The approved Overview navigation is now shared across Overview, Inventory, Storage, Import, Report, Delivery Report, and STS through `static/css/navigation.css`.
 - Added the supplied gold user icon for the authenticated Logout action; each page keeps its own active navigation tab.
 - Applied the Overview typography and shared header styling consistently to all application tabs, including Roboto headings/navigation and Lora body text.
+- Redesigned Storage to the supplied workspace layout with a warehouse selector, stock summary, searchable/filterable inventory table, refresh control, and pagination.
+- Reduced the Inventory `Load or unload motorcycles` heading to the same compact scale as the Overview heading.
+
+## Unload behavior
+
+- Unloading is allowed for any known motorcycle that is not currently in the warehouse, including motorcycles previously marked `DISPATCHED`.
+- Unloading a dispatched motorcycle removes its `DISPATCHED` movement records, changes its current status to `IN_WAREHOUSE`, and records a new `RECEIVED` movement.
+- Unloading deletes all `inventory_scans` rows for that motorcycle so a later load/dispatch cycle creates only one dispatch-history entry.
+- Live Truck Load now shows one table per truck with one `Dispatched` button in the truck header; dispatching applies to every active motorcycle on that truck and does not require a destination.
+- Overview departure charts now count dispatches by the warehouse the motorcycles departed from (`from_location`), while All warehouses counts all dispatches.
+- Overview chart now counts permanent `LOADED` movements created when motorcycles are scanned onto trucks, grouped by the warehouse they came from.
+- Overview chart automatically uses the current calendar year for its January-December heading, full-year label, and API data filter.
+- Overview now matches Storage's larger warehouse-page sizing, and Overview/Storage explicitly use Roboto for headings and controls with Lora for body content.
+- Inventory now matches the larger Storage/Overview sizing and uses Roboto for headings and controls with Lora for body content and tables.
+- Report now has a larger web-only preparation form matching the application styling; the existing printable STS layout remains unchanged for print.
+- Report print layout now expands the STS header and table to the full printable page width to reduce unused space on the right.

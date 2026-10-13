@@ -7,7 +7,7 @@
   <style>
     :root { --maroon:#5b1719; --gold:#f6b83f; --ink:#4d2529; --muted:#8d8582; --line:#e9e4e1; --paper:#f8f7f6; --panel:#fff; --green:#25705c; }
     * { box-sizing:border-box; } html,body { overflow-x:hidden; }
-    body { margin:0; color:var(--ink); background:var(--paper); font:13px/1.45 Arial,sans-serif; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:13px/1.45 'Lora', Georgia, serif; }
     .topbar { height:56px; color:#fff; background:var(--maroon); border-bottom:2px solid #1593d0; }
     .topbar-inner { max-width:1100px; height:100%; margin:auto; display:flex; align-items:center; }
     .logo { display:flex; align-items:center; gap:10px; min-width:245px; padding:0 26px 0 4px; border-right:1px solid #8a4a4b; }
@@ -18,61 +18,78 @@
     .nav-link:hover, .nav-link.active { border-bottom-color:var(--gold); }
     .nav-icon { width:15px; height:15px; object-fit:contain; }
     .sign-in { margin-left:auto; padding:18px 20px; border-left:1px solid #8a4a4b; border-right:1px solid #8a4a4b; color:#fff; text-decoration:none; font-weight:700; }
-    main { max-width:1100px; margin:0 auto; padding:32px 22px 64px; }
-    h1,h2,h3,p { margin-top:0; }
-    h1 { margin-bottom:5px; color:var(--maroon); font-size:34px; line-height:1; }
-    h2 { margin-bottom:5px; font-size:19px; }
-    .subtle { color:var(--muted); }
-    .heading { display:flex; justify-content:space-between; align-items:end; margin-bottom:20px; }
-    button { border:1px solid var(--maroon); border-radius:4px; padding:10px 14px; color:#fff; background:var(--maroon); cursor:pointer; font:700 13px Arial,sans-serif; }
-    button:hover { background:#421013; }
-    .warehouse-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
-    .warehouse { overflow:hidden; background:var(--panel); border:1px solid var(--line); border-radius:7px; }
-    .warehouse-heading { display:flex; justify-content:space-between; align-items:baseline; padding:17px 18px; background:var(--maroon); color:#fff; }
-    .warehouse-heading h2 { margin:0; font-size:18px; }
-    .warehouse-count { color:var(--gold); font-size:23px; font-weight:800; }
-    .table-wrap { overflow-x:auto; padding:5px 14px 12px; }
-    table { width:100%; border-collapse:collapse; font:12px Arial,sans-serif; }
-    th,td { padding:10px 5px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
-    th { color:var(--muted); font-size:10px; text-transform:uppercase; }
-    .status { color:var(--green); font-weight:700; }
-    .empty { padding:20px 5px; color:var(--muted); text-align:center; }
-    .updated { color:var(--muted); font-size:11px; }
+    main { width:calc(100% - 140px); max-width:1172px; margin:0 auto; padding:27px 0 45px; }
+    h1,h2,h3,p { margin-top:0; } h1,h2,h3 { font-family:'Roboto',Arial,sans-serif; } h1 { margin-bottom:5px; color:var(--maroon); font-size:34px; line-height:1.1; } h2 { margin-bottom:3px; font-size:16px; }
+    .subtle { color:var(--muted); font-size:13px; } .heading { display:flex; justify-content:space-between; align-items:start; margin-bottom:23px; }
+    button { border:1px solid var(--maroon); border-radius:5px; padding:12px 17px; color:#fff; background:var(--maroon); cursor:pointer; font:700 12px 'Roboto',Arial,sans-serif; } button:hover { background:#421013; }
+    .refresh-icon { width:17px; height:17px; margin-right:7px; object-fit:contain; vertical-align:-4px; }
+    .warehouse-grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-bottom:20px; }
+    .warehouse-select-card,.stock-card,.inventory-card { background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:25px; }
+    .panel-label { margin-bottom:17px; color:#827b79; font:700 11px 'Roboto',Arial,sans-serif; text-transform:uppercase; }
+    select,input { width:100%; padding:15px 16px; color:var(--maroon); border:1px solid var(--line); border-radius:5px; background:#fff; font:700 18px 'Roboto',Arial,sans-serif; }
+    .warehouse-note { margin:17px 0 0; color:#99918e; font-size:13px; }
+    .warehouse-select-card,.stock-card { min-height:189px; }
+    .stock-card { color:#fff; background:var(--maroon); border-color:var(--maroon); } .stock-card .panel-label,.stock-card .subtle { color:#e6c9c7; } .stock-number { color:var(--gold); font:400 60px/1 'Roboto',Arial,sans-serif; } .stock-line { display:flex; align-items:baseline; gap:10px; } .stock-unit { font-size:18px; } .stock-breakdown { margin-top:17px; color:#e6c9c7; font:13px 'Lora',Georgia,serif; }
+    .inventory-card { padding:26px; } .inventory-header { display:flex; justify-content:space-between; align-items:start; } .inventory-header h2 { margin:0 0 4px; color:var(--maroon); font-size:23px; } .inventory-header .panel-label { display:none; } .filters { display:grid; grid-template-columns:1fr 119px 126px 95px; gap:11px; margin:22px 0; }
+    .filters input,.filters select { height:42px; padding:10px 13px; color:#4d4545; font-size:13px; font-weight:400; } .filters input { padding-left:38px; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238d8582' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 13px center; } .filters select { appearance:auto; } .filters button { height:42px; padding:9px 12px; color:var(--maroon); background:#fff; border-color:var(--line); } .filter-icon { margin-right:8px; color:var(--maroon); font-size:16px; } .table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:6px; } table { width:100%; border-collapse:collapse; font:12px 'Lora',Georgia,serif; } th,td { padding:13px 14px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; } tbody tr:last-child td { border-bottom:0; } th { color:#827b79; background:#faf9f8; font:700 11px 'Roboto',Arial,sans-serif; text-transform:uppercase; } td:first-child { color:#781b2c; font-weight:600; } .status { font-weight:700; } .status-badge { display:inline-block; min-width:62px; padding:5px 9px; border-radius:4px; color:#35634d; background:#edf5ed; text-align:center; font:700 11px 'Roboto',Arial,sans-serif; } .status-badge.reserved { color:#7c1d16; background:#fff3d8; } .status-badge.on-hold { color:#7a3942; background:#f8e9ec; } .empty { padding:20px 5px; color:var(--muted); text-align:center; } .updated { color:var(--muted); font:13px 'Lora',Georgia,serif; }
+    .pagination { display:flex; justify-content:space-between; align-items:center; margin-top:20px; color:var(--muted); font:13px 'Lora',Georgia,serif; } .page-buttons { display:flex; align-items:center; gap:5px; } .page-buttons button { min-width:28px; padding:7px 8px; color:var(--muted); background:#fff; border:0; } .page-buttons button.active { color:var(--maroon); background:#f5edef; } .page-buttons .page-arrow { color:var(--maroon); font-size:18px; }
     
-    @media (max-width:850px) { .warehouse-grid { grid-template-columns:1fr; } }
-    @media (max-width:700px) { .topbar { height:auto; min-height:56px; } .topbar-inner { flex-wrap:wrap; padding:0 10px; } .logo { flex:1 0 auto; min-width:0; padding-right:12px; border-right:0; } .logo-name { font-size:15px; } .logo-sub { display:none; } .nav-link { height:46px; padding:0 9px; font-size:12px; } .sign-in { flex:1 0 100%; margin:0; padding:10px; border:0; text-align:right; font-size:11px; } main { padding:24px 14px 48px; } h1 { font-size:32px; } .heading { display:block; } .heading button { margin-top:12px; } }
+    @media (max-width:850px) { main { width:calc(100% - 48px); } .filters { grid-template-columns:1fr 1fr; } .filters input { grid-column:1/-1; } }
+    @media (max-width:700px) { .topbar { height:auto; min-height:56px; } .topbar-inner { flex-wrap:wrap; padding:0 10px; } .logo { flex:1 0 auto; min-width:0; padding-right:12px; border-right:0; } .logo-name { font-size:15px; } .logo-sub { display:none; } .nav-link { height:46px; padding:0 9px; font-size:12px; } .sign-in { flex:1 0 100%; margin:0; padding:10px; border:0; text-align:right; font-size:11px; } main { width:auto; padding:24px 14px 48px; } .heading { display:block; } .heading button { margin-top:12px; } .warehouse-grid { display:block; } .warehouse-select-card,.stock-card { margin-bottom:14px; } .filters { display:block; } .filters > * { margin-bottom:8px; } }
   </style>  <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}">
 </head>
 <body>  <nav class="topbar"><div class="topbar-inner"><div class="logo"><img class="logo-mark" src="{{ url_for('static', filename='images/newman-logo.png') }}" alt="Newman logo"><div><span class="logo-name">NEWMANN</span><span class="logo-sub">478 TRUCKING SERVICES CORPORATION</span></div></div><a class="nav-link " href="/"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Overview</a><a class="nav-link " href="/inventory"><img class="nav-icon" src="{{ url_for('static', filename='images/inventory-nav.png') }}" alt="">Inventory</a><a class="nav-link active" href="/storage"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Storage</a><a class="nav-link " href="/import"><img class="nav-icon" src="{{ url_for('static', filename='images/upload.png') }}" alt="">Import</a><a class="nav-link " href="/report"><img class="nav-icon" src="{{ url_for('static', filename='images/file-text.png') }}" alt="">Report</a><a class="nav-link " href="/delivery-report"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Delivery Report</a><a class="nav-link " href="/sts"><img class="nav-icon" src="{{ url_for('static', filename='images/inventory-nav.png') }}" alt="">STS</a><a class="sign-in" href="{{ url_for('logout') }}"><img class="logout-icon" src="{{ url_for('static', filename='images/logout-user.png') }}" alt=""> Logout</a></div></nav>
   <main>
-    <div class="heading"><div><p class="subtle">Warehouse stock</p><h1>Storage</h1><p class="subtle">All motorcycles currently stored at each warehouse.</p></div><div><div class="updated">Updated <span id="updatedTime"></span></div><button id="refresh" type="button">Refresh storage</button></div></div>
-    <section id="warehouses" class="warehouse-grid"><p class="empty">Loading storage...</p></section>
+    <div class="heading"><div><h1>Warehouse storage</h1><p class="subtle">View motorcycle inventory and stock status across your warehouses.</p></div><button id="refresh" type="button"><img class="refresh-icon" src="{{ url_for('static', filename='images/refresh-cw.png') }}" alt="">Refresh storage</button></div>
+    <section class="warehouse-grid"><article class="warehouse-select-card"><div class="panel-label">Selected warehouse</div><select id="warehouse"><option value="NMT1">NMT1 Warehouse</option><option value="NMT2">NMT2 Warehouse</option><option value="NMT3">NMT3 Warehouse</option></select><p class="warehouse-note" id="warehouseNote">NMT1 &nbsp;·&nbsp; Select a warehouse to view its inventory</p></article><article class="stock-card"><div class="panel-label">Motorcycles in stock</div><div class="stock-line"><span class="stock-number" id="stockNumber">0</span><span class="stock-unit">motorcycles</span></div><div class="stock-breakdown" id="stockBreakdown">0 available · 0 reserved · 0 on hold</div></article></section>
+    <section class="inventory-card"><div class="inventory-header"><div><div class="panel-label">Warehouse inventory</div><h2 id="inventoryTitle">NMT1 Warehouse</h2><p class="subtle">Individual motorcycle records</p></div><div class="updated">Last refreshed today, <span id="tableTime"></span></div></div><div class="filters"><input id="search" placeholder="Search unique ID, engine or frame..."><select id="modelFilter"><option value="">All models</option></select><select id="statusFilter"><option value="">All statuses</option></select><button id="filterButton" type="button"><span class="filter-icon">&#9776;</span>Filters</button></div><div class="table-wrap"><table><thead><tr><th>Identifier</th><th>Engine</th><th>Frame</th><th>Model</th><th>Status</th></tr></thead><tbody id="storageRows"><tr><td colspan="5" class="empty">Loading storage...</td></tr></tbody></table></div><div class="pagination"><span id="resultCount"></span><div class="page-buttons" id="pageButtons"></div></div></section>
   </main>
   <script>
-    const warehouses = ['NMT1', 'NMT2', 'NMT3'];
-    const storage = document.getElementById('warehouses');
-    const updatedTime = document.getElementById('updatedTime');
+    let records = [], page = 1;
+    const pageSize = 8;
     const escapeHtml = value => String(value || '-').replace(/[&<>\"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[character]));
+    const selectedRecords = () => records.filter(item => String(item.location || '').toUpperCase().startsWith(document.getElementById('warehouse').value));
+    function populateFilters(items) {
+      const models = [...new Set(items.map(item => item.model).filter(Boolean))].sort();
+      const statuses = [...new Set(items.map(item => item.status).filter(Boolean))].sort();
+      document.getElementById('modelFilter').innerHTML = '<option value="">All models</option>' + models.map(item => `<option>${escapeHtml(item)}</option>`).join('');
+      document.getElementById('statusFilter').innerHTML = '<option value="">All statuses</option>' + statuses.map(item => `<option>${escapeHtml(item)}</option>`).join('');
+    }
+    function render() {
+      const warehouse = document.getElementById('warehouse').value;
+      const query = document.getElementById('search').value.toLowerCase();
+      const model = document.getElementById('modelFilter').value;
+      const status = document.getElementById('statusFilter').value;
+      const items = selectedRecords().filter(item => [item.identifier,item.engine,item.frame,item.model].join(' ').toLowerCase().includes(query) && (!model || item.model === model) && (!status || item.status === status));
+      const pages = Math.max(1, Math.ceil(items.length / pageSize));
+      page = Math.min(page, pages);
+      const visible = items.slice((page - 1) * pageSize, page * pageSize);
+      const selected = selectedRecords();
+      const statusCount = status => selected.filter(item => {
+        const value = String(item.status || '').toUpperCase().replace(/[\s-]/g, '_');
+        return status === 'AVAILABLE' ? value === 'AVAILABLE' || value === 'IN_WAREHOUSE' : value === status;
+      }).length;
+      document.getElementById('stockNumber').textContent = selected.length;
+      document.getElementById('stockBreakdown').textContent = `${statusCount('AVAILABLE')} available · ${statusCount('RESERVED')} reserved · ${statusCount('ON_HOLD')} on hold`;
+      document.getElementById('warehouseNote').innerHTML = `${warehouse} &nbsp;·&nbsp; Select a warehouse to view its inventory`;
+      document.getElementById('inventoryTitle').textContent = `${warehouse} Warehouse`;
+      document.getElementById('storageRows').innerHTML = visible.length ? visible.map(item => { const status = String(item.status || '').toLowerCase().replace(/_/g, '-'); const label = status === 'in-warehouse' ? 'Available' : status === 'on-hold' ? 'On hold' : status.charAt(0).toUpperCase() + status.slice(1); return `<tr><td>${escapeHtml(item.identifier)}</td><td>${escapeHtml(item.engine)}</td><td>${escapeHtml(item.frame)}</td><td>${escapeHtml(item.model)}</td><td class="status"><span class="status-badge ${status}">${escapeHtml(label)}</span></td></tr>`; }).join('') : '<tr><td colspan="5" class="empty">No motorcycles found.</td></tr>';
+      document.getElementById('resultCount').textContent = `Showing ${items.length ? (page - 1) * pageSize + 1 : 0}-${Math.min(page * pageSize, items.length)} of ${items.length} motorcycles`;
+      const pageLabels = pages <= 5 ? Array.from({length: pages}, (_, index) => index + 1) : [1, 2, 3, '...', pages];
+      document.getElementById('pageButtons').innerHTML = `<button class="page-arrow" data-page="${Math.max(1, page - 1)}">&#8249;</button>` + pageLabels.map(label => label === '...' ? '<span>...</span>' : `<button class="${label === page ? 'active' : ''}" data-page="${label}">${label}</button>`).join('') + `<button class="page-arrow" data-page="${Math.min(pages, page + 1)}">&#8250;</button>`;
+      document.querySelectorAll('#pageButtons button').forEach(button => button.onclick = () => { page = Number(button.dataset.page); render(); });
+    }
     async function refreshStorage() {
       const response = await fetch('/api/storage');
       const data = await response.json();
-      const grouped = Object.fromEntries(warehouses.map(warehouse => [warehouse, []]));
-      data.motorcycles.forEach(motorcycle => {
-        const warehouse = warehouses.find(name => String(motorcycle.location || '').toUpperCase().startsWith(name));
-        if (warehouse) grouped[warehouse].push(motorcycle);
-      });
-      storage.innerHTML = warehouses.map(warehouse => {
-        const motorcycles = grouped[warehouse];
-        const rows = motorcycles.map(motorcycle => `<tr><td>${escapeHtml(motorcycle.identifier)}</td><td>${escapeHtml(motorcycle.engine)}</td><td>${escapeHtml(motorcycle.frame)}</td><td>${escapeHtml(motorcycle.model)}</td><td class="status">${escapeHtml(motorcycle.status)}</td></tr>`).join('');
-        return `<article class="warehouse"><div class="warehouse-heading"><h2>${warehouse} Warehouse</h2><span class="warehouse-count">${motorcycles.length}</span></div><div class="table-wrap"><table><thead><tr><th>Identifier</th><th>Engine</th><th>Frame</th><th>Model</th><th>Status</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="empty">No motorcycles stored here.</td></tr>'}</tbody></table></div></article>`;
-      }).join('');
-      updatedTime.textContent = new Intl.DateTimeFormat(undefined, { hour:'2-digit', minute:'2-digit' }).format(new Date());
+      records = data.motorcycles || [];
+      populateFilters(records);
+      document.getElementById('tableTime').textContent = new Intl.DateTimeFormat(undefined, { hour:'2-digit', minute:'2-digit' }).format(new Date());
+      render();
     }
     document.getElementById('refresh').onclick = refreshStorage;
+    ['warehouse','search','modelFilter','statusFilter'].forEach(id => document.getElementById(id).addEventListener('input', () => { page = 1; render(); }));
     refreshStorage();
   </script>
 </body>
 </html>
-
-
-

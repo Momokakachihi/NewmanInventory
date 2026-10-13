@@ -8,7 +8,7 @@
     :root { --maroon:#5b1719; --maroon-dark:#421013; --gold:#f6b83f; --ink:#4d2529; --muted:#8d8582; --line:#e9e4e1; --paper:#f8f7f6; --panel:#fff; }
     * { box-sizing: border-box; }
     html, body { overflow-x: hidden; }
-    body { margin: 0; color: var(--ink); background: var(--paper); font: 13px/1.45 Arial, sans-serif; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 13px/1.45 'Lora', Georgia, serif; }
     .topbar { height: 56px; color: #fff; background: var(--maroon); border-bottom: 2px solid #1593d0; }
     .topbar-inner { max-width: 1100px; height: 100%; margin: auto; display: flex; align-items: center; }
     .logo { display: flex; align-items: center; gap: 10px; min-width: 245px; padding: 0 26px 0 4px; border-right: 1px solid #8a4a4b; }
@@ -19,10 +19,15 @@
     .nav-link:hover, .nav-link.active { border-bottom-color: var(--gold); }
     .sign-in { margin-left: auto; padding: 18px 20px; border-left: 1px solid #8a4a4b; border-right: 1px solid #8a4a4b; color: #fff; text-decoration: none; font-weight: 700; }
     .nav-icon { width: 15px; height: 15px; object-fit: contain; }
-    main { max-width: 1000px; margin: 30px auto; padding: 24px; background: #fff; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-    input, select, button { padding: 9px; font: inherit; }
-    button { color: #fff; background: #5b1719; border: 0; border-radius: 4px; cursor: pointer; }
+    main { width: calc(100% - 140px); max-width: 1172px; margin: 0 auto; padding: 27px 0 45px; background: transparent; }
+    .web-heading { margin-bottom: 23px; } .web-heading h1 { margin: 0 0 5px; color: var(--maroon); font: 34px/1.1 'Roboto', Arial, sans-serif; } .web-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+    .report-card { padding: 25px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+    .report-card h2 { margin: 0 0 3px; color: var(--maroon); font: 23px 'Roboto', Arial, sans-serif; } .report-card > p { margin: 0 0 22px; color: var(--muted); }
+    .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 22px; margin: 0; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+    input, select, button { width: 100%; padding: 15px 16px; border: 1px solid var(--line); border-radius: 5px; font: 13px 'Roboto', Arial, sans-serif; }
+    .controls label { display: flex; flex-direction: column; gap: 5px; color: var(--muted); font: 700 11px 'Roboto', Arial, sans-serif; text-transform: uppercase; }
+    button { color: #fff; background: #5b1719; border-color: #5b1719; cursor: pointer; font-weight: 700; }
+    .report-actions { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 17px; color: var(--muted); } .report-actions button { width: auto; min-width: 125px; }
     .form-header { position: relative; margin-bottom: 18px; }
     .form-header strong, .form-header span { display: block; }
     .form-header strong { font-size: 16px; }
@@ -45,9 +50,11 @@
     .total-row td { font-weight: 700; }
     .empty { padding: 20px 0; color: #777; }
     @media print {
-      nav, .controls { display: none; }
+      nav, .web-heading, .report-card > h2, .report-card > p, .controls, .report-actions { display: none; }
+      .report-card { display: contents; }
       body, main { background: #fff; }
-      main { margin: 0; padding: 10px; }
+      main { width: 100%; max-width: none; margin: 0; padding: 10px; }
+      .form-header, .report-table { width: 100%; }
     }
     @media (max-width: 700px) {
       .topbar { height: auto; min-height: 56px; }
@@ -55,19 +62,25 @@
       .logo { flex: 1 0 auto; min-width: 0; padding-right: 12px; border-right: 0; }
       .nav-link { height: 46px; padding: 0 9px; font-size: 12px; }
       .sign-in { flex: 1 0 100%; margin: 0; padding: 10px; border: 0; text-align: right; font-size: 11px; }
+      main { width: auto; padding: 24px 14px 48px; } .controls { grid-template-columns: 1fr; } .report-card { padding: 18px; } .report-actions { align-items: stretch; flex-direction: column; } .report-actions button { width: 100%; }
     }
   </style>  <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}">
 </head>
 <body>  <nav class="topbar"><div class="topbar-inner"><div class="logo"><img class="logo-mark" src="{{ url_for('static', filename='images/newman-logo.png') }}" alt="Newman logo"><div><span class="logo-name">NEWMANN</span><span class="logo-sub">478 TRUCKING SERVICES CORPORATION</span></div></div><a class="nav-link " href="/"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Overview</a><a class="nav-link " href="/inventory"><img class="nav-icon" src="{{ url_for('static', filename='images/inventory-nav.png') }}" alt="">Inventory</a><a class="nav-link " href="/storage"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Storage</a><a class="nav-link " href="/import"><img class="nav-icon" src="{{ url_for('static', filename='images/upload.png') }}" alt="">Import</a><a class="nav-link active" href="/report"><img class="nav-icon" src="{{ url_for('static', filename='images/file-text.png') }}" alt="">Report</a><a class="nav-link " href="/delivery-report"><img class="nav-icon" src="{{ url_for('static', filename='images/archive-nav.png') }}" alt="">Delivery Report</a><a class="nav-link " href="/sts"><img class="nav-icon" src="{{ url_for('static', filename='images/inventory-nav.png') }}" alt="">STS</a><a class="sign-in" href="{{ url_for('logout') }}"><img class="logout-icon" src="{{ url_for('static', filename='images/logout-user.png') }}" alt=""> Logout</a></div></nav>
   <main>
-    <div class="controls">
-      <select id="truck"><option value="">Choose truck</option></select>
-      <input id="driver" placeholder="Driver">
-      <input id="helper" placeholder="Helper">
-      <input id="destination" placeholder="Destination">
+    <header class="web-heading"><h1>Prepare report</h1><p>Complete the truck and dispatch details, then print your prepared report.</p></header>
+    <section class="report-card">
+      <h2>Report details</h2>
+      <p>Fill in all fields before printing your report.</p>
+      <div class="controls">
+      <label>Truck <select id="truck"><option value="">Choose truck</option></select></label>
+      <label>Your name <input id="driver" placeholder="Driver"></label>
+      <label>Helper's name <input id="helper" placeholder="Helper"></label>
+      <label>Destination <input id="destination" placeholder="Destination"></label>
       <label>Date prepared <input id="prepared" type="date"></label>
-      <button id="print" type="button">Print report</button>
-    </div>
+      </div>
+      <div class="report-actions"><span>All details completed · Your report is ready to print</span><button id="print" type="button">Print report</button></div>
+    </section>
     <section class="form-header">
       <strong>Kawasaki Motors (Phils.) Corporation</strong>
       <span>STS FORM</span>
@@ -157,6 +170,3 @@
   </script>
 </body>
 </html>
-
-
-
