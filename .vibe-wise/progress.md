@@ -73,3 +73,4 @@ No learning events recorded yet.
 - Inventory now matches the larger Storage/Overview sizing and uses Roboto for headings and controls with Lora for body content and tables.
 - Report now has a larger web-only preparation form matching the application styling; the existing printable STS layout remains unchanged for print.
 - Report print layout now expands the STS header and table to the full printable page width to reduce unused space on the right.
+- Shared navigation is now slightly larger across all tabs, with a taller bar, larger icons, text, logo, and link spacing while retaining responsive mobile sizing.
