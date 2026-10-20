@@ -376,8 +376,8 @@ def sts_data():
     connection = get_connection()
     rows = connection.execute(
         """
-        SELECT id, vin, engine_number, frame_number, group_model, dr_number,
-               status, location
+         SELECT id, vin, engine_number, frame_number, sts_number, group_model,
+             dr_number, status, location
         FROM motorcycles
         ORDER BY CASE WHEN TRIM(COALESCE(dr_number, '')) = '' THEN 0 ELSE 1 END, id
         """
@@ -390,10 +390,11 @@ def sts_data():
                 "identifier": row[1],
                 "engine": row[2],
                 "frame": row[3],
-                "model": row[4],
-                "dr_number": row[5] or "",
-                "status": row[6],
-                "location": row[7] or "",
+                "sts_number": row[4] or "",
+                "model": row[5],
+                "dr_number": row[6] or "",
+                "status": row[7],
+                "location": row[8] or "",
             }
             for row in rows
         ]
@@ -934,4 +935,4 @@ def move():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    app.run(host="0.0.0.0", port=5000, debug=False)
