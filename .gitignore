@@ -11,6 +11,9 @@ __pycache__/
 build/
 develop-eggs/
 dist/
+!/dist/
+/dist/*
+!/dist/NewmanInventory-Setup.exe
 downloads/
 eggs/
 .eggs/
