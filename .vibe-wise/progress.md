@@ -74,3 +74,9 @@ No learning events recorded yet.
 - Report now has a larger web-only preparation form matching the application styling; the existing printable STS layout remains unchanged for print.
 - Report print layout now expands the STS header and table to the full printable page width to reduce unused space on the right.
 - Shared navigation is now slightly larger across all tabs, with a taller bar, larger icons, text, logo, and link spacing while retaining responsive mobile sizing.
+
+## Windows installer
+
+- The user chose a Windows installer with a desktop shortcut and a fresh database on the new host PC.
+- Starting the shortcut opens a host window and browser; closing the host window stops the server for other laptops.
+- The installer keeps the database in the Windows user's local application data rather than bundling the current project database.

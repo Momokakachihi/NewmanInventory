@@ -1,0 +1,28 @@
+Newman Inventory Windows installer
+
+Run dist\NewmanInventory-Setup.exe on the Windows computer that will host the
+app. The desktop shortcut starts the server and opens a browser. Keep the
+Newman Inventory window open while other computers use the app; close the
+window to stop it.
+
+The database is stored at %LOCALAPPDATA%\NewmanInventory\inventory.db.
+A new installation starts empty if no database already exists there.
+Reinstalling or uninstalling the app does not intentionally delete this data.
+Back up this database separately before making changes.
+
+Other computers on the same network can try the address shown in the host
+window. Name resolution and firewall settings depend on the network.
+
+Security: The existing app uses a development server, a shared default login,
+and unencrypted HTTP. Do not expose it to the internet. Protect or replace
+the current authentication and server configuration before production use
+on a shared network.
+
+To rebuild on Windows, install the project requirements and PyInstaller in
+the Python environment and install Inno Setup. From the project directory:
+
+  .\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean --windowed --onedir --name NewmanInventory --add-data "templates;templates" --add-data "static;static" --hidden-import openpyxl --hidden-import pyxlsb .\desktop_app.py
+  & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" .\installer.iss
+
+Inno Setup requests that commercial users purchase a license. See:
+https://jrsoftware.org/inno-setup/documentation/topic_purchase.htm

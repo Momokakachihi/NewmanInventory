@@ -1,4 +1,5 @@
 import json
+import os
 import sqlite3
 from datetime import datetime
 from pathlib import Path
@@ -23,7 +24,7 @@ IMPORT_COLUMNS = (
 
 
 def connect_database():
-	connection = sqlite3.connect(DATABASE_FILE)
+	connection = sqlite3.connect(os.environ.get("NEWMAN_DATABASE_PATH", DATABASE_FILE))
 	connection.execute("PRAGMA foreign_keys = ON")
 	return connection
 
